@@ -1,43 +1,67 @@
-import Hero from "@/components/Hero";
-import BentoGrid from "@/components/BentoGrid";
-import Experience from "@/components/Experience";
-import Projects from "@/components/Projects";
-import Education from "@/components/Education";
-import Certifications from "@/components/Certifications";
-import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
-import Scene from "@/components/ui/Scene";
-import CursorGradient from "@/components/ui/CursorGradient";
+"use client";
+
+import { useEffect, useSyncExternalStore } from "react";
+import { Boring } from "@/components/Boring";
+import { Career } from "@/components/Career";
+import { Curtain } from "@/components/Fingers";
+import { Handy } from "@/components/Handy";
+import { Hello } from "@/components/Hello";
+import { Hero } from "@/components/Hero";
+import { Praise } from "@/components/Praise";
+import { Skills } from "@/components/Skills";
+import { Toys } from "@/components/Toys";
+import { Work } from "@/components/Work";
+
+const watchHash = (notify: () => void) => {
+  window.addEventListener("hashchange", notify);
+  return () => window.removeEventListener("hashchange", notify);
+};
 
 export default function Home() {
+  // The normal version lives at /#normal, so it can be linked to directly.
+  const boring = useSyncExternalStore(watchHash, () => window.location.hash === "#normal", () => false);
+
+  useEffect(() => {
+    if (boring) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    // Headings get squashed by how fast you scroll.
+    let previous = window.scrollY;
+    let squash = 0;
+    let frame = 0;
+    const settle = () => {
+      const now = window.scrollY;
+      squash += (Math.max(-60, Math.min(60, now - previous)) - squash) * 0.18;
+      previous = now;
+      document.documentElement.style.setProperty("--squash", (squash / 60).toFixed(3));
+      frame = Math.abs(squash) > 0.2 ? requestAnimationFrame(settle) : 0;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(settle);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [boring]);
+
+  if (boring) return <Boring onBack={() => (window.location.hash = "top")} />;
+
   return (
-    <main className="relative min-h-screen overflow-hidden">
-      <div className="grainy-overlay" />
-      <CursorGradient />
-      <Scene />
-      <Navbar />
-
-      <div className="relative z-10">
-        <Hero />
-        <div id="skills">
-          <BentoGrid />
-        </div>
-        <Projects />
-        <div id="experience">
-          <Experience />
-        </div>
-        <Education />
-        <Certifications />
-        <Footer />
-      </div>
-
-      {/* Soft ambient blobs */}
-      <div className="fixed top-0 left-0 w-full h-full pointer-events-none -z-20">
-        <div className="absolute top-[-10%] left-[-5%] w-[45%] h-[45%] rounded-full bg-orange-200/40 blur-[120px]" />
-        <div className="absolute top-[10%] right-[-10%] w-[35%] h-[40%] rounded-full bg-rose-200/30 blur-[100px]" />
-        <div className="absolute bottom-[-10%] left-[15%] w-[50%] h-[40%] rounded-full bg-peach-100/30 blur-[140px]" />
-        <div className="absolute bottom-[10%] right-[5%] w-[25%] h-[30%] rounded-full bg-violet-100/40 blur-[80px]" />
-      </div>
-    </main>
+    <>
+      <Curtain />
+      <Hero onBoring={() => (window.location.hash = "normal")} />
+      <main>
+        <Career />
+        <Skills />
+        <Work />
+        <Praise />
+        <Toys />
+      </main>
+      <Hello />
+      <Handy />
+    </>
   );
 }
