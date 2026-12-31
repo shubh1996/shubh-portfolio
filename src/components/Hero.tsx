@@ -1,117 +1,97 @@
 "use client";
 
-import { motion } from "framer-motion";
-import content from "@/data/content.json";
-import { Mail, Phone, MapPin, ChevronDown } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useEffect, useState, type CSSProperties } from "react";
+import { Fingers } from "./Fingers";
+import { useReducedMotion } from "./useReducedMotion";
 
-export default function Hero() {
-    return (
-        <section className="min-h-screen flex flex-col items-center justify-center text-center px-4 relative pt-24 pb-16">
-            <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8 }}
-                className="space-y-6 max-w-4xl w-full"
-            >
-                <motion.span
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                    className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-orange-300 bg-orange-50 text-orange-600 text-sm font-medium"
-                >
-                    <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />
-                    PMP® Certified Technical Leader
-                </motion.span>
+const Glove = dynamic(() => import("./Glove"), { ssr: false });
 
-                <motion.h1
-                    className="text-6xl md:text-8xl font-black tracking-tight"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                >
-                    <span className="bg-clip-text text-transparent bg-gradient-to-br from-stone-900 via-stone-700 to-stone-500">
-                        {content.name}
-                    </span>
-                </motion.h1>
+const MOST = 17;
+const attempts = [
+  ["Shoob", "Mehhta"],
+  ["Shubbh", "Metha"],
+  ["Shhub", "Mehtta"],
+  ["Shubh", "Mehta"],
+];
 
-                <motion.p
-                    className="text-xl md:text-2xl font-semibold bg-clip-text text-transparent bg-gradient-to-r from-orange-500 via-rose-500 to-violet-500"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.35 }}
-                >
-                    {content.role}
-                </motion.p>
+function remark(fingers: number, burst: boolean) {
+  if (burst) return "Too many. The AI has been spoken to. Back to six.";
+  if (fingers === 6) return "Six fingers. The AI says this is correct.";
+  if (fingers < 9) return `${fingers} fingers. The AI calls this an upgrade.`;
+  if (fingers < 12) return `${fingers} fingers. Typing speed is now a safety issue.`;
+  if (fingers < 15) return `${fingers} fingers. Gloves are no longer sold in this size.`;
+  if (fingers < MOST) return `${fingers} fingers. Please think about the glove.`;
+  return `${fingers} fingers. One more and it goes.`;
+}
 
-                <motion.p
-                    className="text-base md:text-lg text-stone-500 max-w-2xl mx-auto leading-relaxed"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 }}
-                >
-                    {content.subRole}
-                </motion.p>
+function Word({ text, offset }: { text: string; offset: number }) {
+  return (
+    <span className="word">
+      {[...text].map((letter, i) => (
+        <span key={i} style={{ "--i": i + offset } as CSSProperties}>
+          {letter}
+        </span>
+      ))}
+    </span>
+  );
+}
 
-                <motion.div
-                    className="flex flex-wrap gap-3 justify-center"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.45 }}
-                >
-                    <a
-                        href={`mailto:${content.contact.email}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-stone-200 text-stone-500 text-xs hover:text-stone-900 hover:border-orange-300 hover:bg-orange-50 transition-all shadow-sm"
-                    >
-                        <Mail size={12} /> {content.contact.email}
-                    </a>
-                    <a
-                        href={`tel:${content.contact.phone}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-stone-200 text-stone-500 text-xs hover:text-stone-900 hover:border-orange-300 hover:bg-orange-50 transition-all shadow-sm"
-                    >
-                        <Phone size={12} /> {content.contact.phone}
-                    </a>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-stone-200 text-stone-500 text-xs shadow-sm">
-                        <MapPin size={12} /> Bengaluru, India
-                    </span>
-                </motion.div>
+export function Hero({ onBoring }: { onBoring: () => void }) {
+  const still = useReducedMotion();
+  const [fingers, setFingers] = useState(6);
+  const [burst, setBurst] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const last = attempts.length - 1;
 
-                <motion.div
-                    className="flex flex-wrap gap-4 justify-center pt-4"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 }}
-                >
-                    <a
-                        href="#projects"
-                        className="px-8 py-3 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white font-semibold hover:from-orange-400 hover:to-rose-400 transition-all shadow-lg shadow-orange-200"
-                    >
-                        View Projects
-                    </a>
-                    <a
-                        href={content.contact.linkedin}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-8 py-3 rounded-full border border-stone-200 bg-white text-stone-700 font-semibold hover:border-stone-300 hover:bg-stone-50 transition-all shadow-sm"
-                    >
-                        Connect on LinkedIn
-                    </a>
-                </motion.div>
-            </motion.div>
+  useEffect(() => {
+    if (attempt >= last) return;
+    const timer = setTimeout(() => setAttempt((n) => n + 1), attempt === 0 ? 1500 : 520);
+    return () => clearTimeout(timer);
+  }, [attempt, last]);
 
-            <motion.div
-                className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-stone-400"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1.2 }}
-            >
-                <span className="text-xs uppercase tracking-widest">Scroll</span>
-                <motion.div
-                    animate={{ y: [0, 6, 0] }}
-                    transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-                >
-                    <ChevronDown size={18} />
-                </motion.div>
-            </motion.div>
-        </section>
-    );
+  const poke = () => {
+    setBurst(fingers >= MOST);
+    setFingers(fingers >= MOST ? 6 : fingers + 1);
+  };
+
+  const [first, second] = attempts[still ? last : attempt];
+
+  return (
+    <header className="hero" id="top">
+      <nav aria-label="Main">
+        <a href="#career">Career</a>
+        <a href="#work">Work</a>
+        <a href="#toys">Toys</a>
+        <a href="#hello">Say hello</a>
+        <button type="button" onClick={onBoring}>
+          Normal version
+        </button>
+      </nav>
+
+      <h1>
+        <span className="sr-only">Shubh Mehta</span>
+        <span aria-hidden="true">
+          <Word text={first} offset={0} />
+          <Word text={second} offset={3} />
+        </span>
+      </h1>
+
+      <Glove fingers={fingers} onPoke={poke} />
+
+      <div className="intro">
+        <p>
+          Engineering manager in Bengaluru. He runs three worker-safety teams at Itron. We asked an AI to draw his glove.
+        </p>
+        <button type="button" className="big" onClick={poke}>
+          Add a finger
+        </button>
+        <p className="remark" aria-live="polite">
+          {remark(fingers, burst)}
+        </p>
+      </div>
+
+      <Fingers color="var(--hivis)" />
+    </header>
+  );
 }
